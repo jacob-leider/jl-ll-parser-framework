@@ -3,18 +3,11 @@
 #include <cstddef>
 #include <format>
 #include <functional>
+#include <optional>
 #include <span>
 #include <string>
 #include <utility>
-#include <variant>
 #include <vector>
-
-TerminalData::operator std::string() const { return {}; }
-
-NonTerminalData::NonTerminalData(std::vector<SyntaxNode> subs)
-    : _subs(std::move(subs))
-{
-}
 
 template <class T> static std::string vec2str(std::vector<T> vec)
 {
@@ -32,7 +25,7 @@ template <class T> static std::string vec2str(std::vector<T> vec)
 
 template <class T>
 static std::string span2str(std::span<const T> vec,
-                            std::function<std::string(const T &)> func)
+                            const std::function<std::string(const T &)> &func)
 {
     std::string out;
     for (size_t i = 0; i < vec.size(); i++)
@@ -46,39 +39,33 @@ static std::string span2str(std::span<const T> vec,
     return out;
 }
 
-NonTerminalData::operator std::string() const { return vec2str(_subs); }
-
 SyntaxNode::operator std::string() const
 {
-    return std::visit(
-        overloaded{
-            [this](const NonTerminalData &nonTerminalData)
-            {
-                return std::format("{{Symbol: {}, Subs: [{}]}}", _cat,
-                                   std::string(nonTerminalData));
-            },
-            [this](const TerminalData &terminalData)
-            {
-                return std::format("{{Symbol: {}, Subs: {}}}", _cat,
-                                   span2str<Token>(_tokens, [](const auto &t)
-                                                   { return t.raw(); }));
-            },
-        },
-        _data);
+    if (IsTerminal())
+    {
+        return std::format("{{Symbol: {}, Tokens: {}}}", _cat,
+                           span2str<Token>(_tokensSpan, [](const auto &tok)
+                                           { return tok.raw(); }));
+    }
+
+    return std::format("{{Symbol: {}, Subs: [{}]}}", _cat,
+                       vec2str(_subs.value()));
 };
 
-SyntaxNode::SyntaxNode(const std::string &cat, std::span<Token> tokens,
-                       NonTerminalData nonTernimalData)
-    : _cat(cat), _tokens(tokens), _data(std::move(nonTernimalData))
+SyntaxNode::SyntaxNode(std::string cat, std::span<Token> tokens,
+                       std::optional<std::vector<SyntaxNode>> subs)
+    : _cat(std::move(cat)), _tokens(std::nullopt), _tokensSpan(tokens),
+      _subs(std::move(subs))
 {
 }
 
-SyntaxNode::SyntaxNode(const std::string &cat, std::span<Token> tokens,
-                       TerminalData terminalData)
-    : _cat(cat), _tokens(tokens), _data(std::move(terminalData))
+SyntaxNode::SyntaxNode(std::string cat, std::vector<Token> tokens,
+                       std::optional<std::vector<SyntaxNode>> subs)
+    : _cat(std::move(cat)), _tokens(tokens), _tokensSpan(_tokens.value()),
+      _subs(std::move(subs))
 {
 }
 
-size_t SyntaxNode::size() const { return _tokens.size(); }
+size_t SyntaxNode::size() const { return _tokensSpan.size(); }
 
 const std::string &SyntaxNode::cat() const { return _cat; }

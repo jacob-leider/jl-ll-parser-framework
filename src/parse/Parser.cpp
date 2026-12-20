@@ -95,8 +95,7 @@ std::optional<SyntaxNode> Parser::ParseTokenSequence(std::span<Token> tokens,
 
         return SyntaxNode(
             cat,
-            tokens.subspan(0, 1) /* For now these are always a single token */,
-            TerminalData());
+            tokens.subspan(0, 1) /* For now these are always a single token */);
     }
 
     if (!_grammar.ProductionRules().contains(cat))
@@ -133,8 +132,7 @@ std::optional<SyntaxNode> Parser::ParseTokenSequence(std::span<Token> tokens,
 
         logger.LogExit("Nonterminal symbol constructed");
 
-        return SyntaxNode(cat, tokensConsumed,
-                          NonTerminalData(std::move(subs)));
+        return SyntaxNode(cat, tokensConsumed, std::move(subs));
     }
 
     return std::nullopt;

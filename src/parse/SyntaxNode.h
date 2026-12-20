@@ -13,12 +13,6 @@
 #include "../helpers/Logger.h"
 #include "../lex/Token.h"
 
-// Helper to combine multiple lambdas into one visitor
-template <class... Ts> struct overloaded : Ts...
-{
-    using Ts::operator()...;
-};
-
 /// Syntax Tree Design Pattern
 ///
 /// Nodes in a syntax tree are `SyntaxNode`s. Terminal nodes and nonternimal
@@ -31,42 +25,6 @@ template <class... Ts> struct overloaded : Ts...
 ///   1. Is there any point in not making the template arguments of `_data`
 ///      smart pointers?
 
-class SyntaxNode;
-
-/// Empty for now
-class TerminalData
-{
-  public:
-    TerminalData() = default;
-    TerminalData(TerminalData &&) = default;
-    TerminalData(const TerminalData &) = default;
-    TerminalData &operator=(TerminalData &&) = default;
-    TerminalData &operator=(const TerminalData &) = default;
-    ~TerminalData() = default;
-
-    operator std::string() const;
-
-  private:
-};
-
-class NonTerminalData
-{
-  public:
-    NonTerminalData(std::vector<SyntaxNode> subs);
-    NonTerminalData(NonTerminalData &&) = default;
-    NonTerminalData(const NonTerminalData &) = default;
-    NonTerminalData &operator=(NonTerminalData &&) = default;
-    NonTerminalData &operator=(const NonTerminalData &) = default;
-    ~NonTerminalData() = default;
-
-    operator std::string() const;
-
-  private:
-    /// The sequence of terms on the righthand side of a production rule. Not
-    /// set for terminal symbols.
-    std::vector<SyntaxNode> _subs;
-};
-
 /**
  * An evaluated production rule
  *
@@ -77,10 +35,12 @@ class NonTerminalData
 class SyntaxNode
 {
   public:
-    SyntaxNode(const std::string &cat, std::span<Token> tokens,
-               NonTerminalData nonTernimalData);
-    SyntaxNode(const std::string &cat, std::span<Token> tokens,
-               TerminalData terminalData);
+    SyntaxNode(std::string cat, std::span<Token> tokens,
+               std::optional<std::vector<SyntaxNode>> subs = std::nullopt);
+
+    SyntaxNode(std::string cat, std::vector<Token> tokens,
+               std::optional<std::vector<SyntaxNode>> subs = std::nullopt);
+
     SyntaxNode(SyntaxNode &&) = default;
     SyntaxNode(const SyntaxNode &) = default;
     SyntaxNode &operator=(SyntaxNode &&) = default;
@@ -103,14 +63,17 @@ class SyntaxNode
 
     operator std::string() const;
 
-    bool IsTerminal()
+    bool IsTerminal() const
     {
+        return !_subs.has_value();
+        /*
         return std::visit(
             overloaded{
                 [](const TerminalData &terminalData) { return true; },
                 [](const NonTerminalData &nonTernimalData) { return false; },
             },
             _data);
+        */
     }
 
   protected:
@@ -121,7 +84,8 @@ class SyntaxNode
     std::string _cat;
 
     /// Tokens consumed by this term.
-    std::span<const Token> _tokens;
+    std::optional<std::vector<Token>> _tokens; // In case we want to own it
+    std::span<const Token> _tokensSpan;
 
-    std::variant<TerminalData, NonTerminalData> _data;
+    std::optional<std::vector<SyntaxNode>> _subs;
 };
