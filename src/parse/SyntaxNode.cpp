@@ -9,6 +9,20 @@
 #include <utility>
 #include <vector>
 
+SyntaxNode::SyntaxNode(std::string cat, std::span<Token> tokens,
+                       std::optional<std::vector<SyntaxNode>> subs)
+    : _cat(std::move(cat)), _tokens(std::nullopt), _tokensSpan(tokens),
+      _subs(std::move(subs))
+{
+}
+
+SyntaxNode::SyntaxNode(std::string cat, std::vector<Token> tokens,
+                       std::optional<std::vector<SyntaxNode>> subs)
+    : _cat(std::move(cat)), _tokens(tokens), _tokensSpan(_tokens.value()),
+      _subs(std::move(subs))
+{
+}
+
 template <class T> static std::string vec2str(std::vector<T> vec)
 {
     std::string out;
@@ -51,20 +65,6 @@ SyntaxNode::operator std::string() const
     return std::format("{{Symbol: {}, Subs: [{}]}}", _cat,
                        vec2str(_subs.value()));
 };
-
-SyntaxNode::SyntaxNode(std::string cat, std::span<Token> tokens,
-                       std::optional<std::vector<SyntaxNode>> subs)
-    : _cat(std::move(cat)), _tokens(std::nullopt), _tokensSpan(tokens),
-      _subs(std::move(subs))
-{
-}
-
-SyntaxNode::SyntaxNode(std::string cat, std::vector<Token> tokens,
-                       std::optional<std::vector<SyntaxNode>> subs)
-    : _cat(std::move(cat)), _tokens(tokens), _tokensSpan(_tokens.value()),
-      _subs(std::move(subs))
-{
-}
 
 size_t SyntaxNode::size() const { return _tokensSpan.size(); }
 

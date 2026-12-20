@@ -10,20 +10,6 @@
 #include "../grammar/Grammar.h"
 #include "SyntaxNode.h"
 
-/// Development Strategy
-///
-/// Bottom-up. Start with a `Parser` class and suppose it comes equipped with a
-/// set of terminal symbols, a set of production rules (hence a set of
-/// nonternimal symbols) and an optional set of starting symbols.
-///
-/// How are terms made?
-///
-/// Some function or class method will be responsible for constructing terms. It
-/// will be able to reference the full set of production rules. It will
-/// recursively (at least at first recursively) construct the subterms in order,
-/// and inject them (as the `children` argument) along with the syntax category
-/// (`cat` argument).
-
 /**
  * Parser class
  *
@@ -37,9 +23,8 @@
 class Parser
 {
   public:
-    // TODO: For the meantime, likely parameters are documented in the class
-    // header comment.
     Parser(const GrammarSpec &grammarSpec) : _grammar(Grammar(grammarSpec)) {};
+
     Parser(Parser &&) = default;
     Parser(const Parser &) = default;
     Parser &operator=(Parser &&) = default;

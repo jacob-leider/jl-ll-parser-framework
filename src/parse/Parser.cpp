@@ -15,23 +15,23 @@ Parser::TryParseVariant(std::span<Token> tokens,
 {
     logger.LogEntry("Enter: TryParseVariant");
 
-    std::vector<SyntaxNode> out;
-    out.reserve(ruleVariant.size());
+    std::vector<SyntaxNode> subs;
+    subs.reserve(ruleVariant.size());
 
     size_t pos = 0;
     for (const auto &cat : ruleVariant)
     {
         logger.Log(std::format("(TryParseVariant) Trying category {}", cat));
-        auto subOpt = ParseTokenSequence(tokens.subspan(pos), cat, logger);
 
+        auto subOpt = ParseTokenSequence(tokens.subspan(pos), cat, logger);
         if (!subOpt.has_value())
         {
             logger.LogExit("TryParseVariant failed");
+
             return {std::nullopt};
         }
 
         auto &sub = subOpt.value();
-
         if (sub.size() == 0)
         {
             // Empty expressions are problematic because they cause infinite
@@ -43,11 +43,12 @@ Parser::TryParseVariant(std::span<Token> tokens,
 
         pos += sub.size();
 
-        out.push_back(std::move(sub));
+        subs.push_back(std::move(sub));
     }
 
     logger.LogExit("TryParseVariant succeeded");
-    return out;
+
+    return subs;
 }
 
 std::optional<SyntaxNode> Parser::ParseTokenSequence(std::span<Token> tokens,
