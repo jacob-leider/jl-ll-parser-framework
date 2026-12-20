@@ -39,8 +39,7 @@ class Parser
   public:
     // TODO: For the meantime, likely parameters are documented in the class
     // header comment.
-    Parser(Grammar grammar) : _grammar(std::move(grammar)) {}
-    Parser(const GrammarSpec &grammarSpec) : Parser(Grammar(grammarSpec)) {}
+    Parser(const GrammarSpec &grammarSpec) : _grammar(Grammar(grammarSpec)) {};
     Parser(Parser &&) = default;
     Parser(const Parser &) = default;
     Parser &operator=(Parser &&) = default;
@@ -55,14 +54,14 @@ class Parser
      * @param tokens a sequence of tokens
      * @return a Term (syntax tree)
      */
-    std::unique_ptr<SyntaxNode> ParseTokenSequence(std::span<Token> tokens,
-                                                   Logger &logger);
+    std::optional<SyntaxNode> ParseTokenSequence(std::span<Token> tokens,
+                                                 Logger &logger);
 
     // TODO: Do we actually want this to be public? Similar (though slightly
     // weaker) behavior can be achieved by specifying start symbols.
-    std::unique_ptr<SyntaxNode> ParseTokenSequence(std::span<Token> tokens,
-                                                   const std::string &cat,
-                                                   Logger &logger);
+    std::optional<SyntaxNode> ParseTokenSequence(std::span<Token> tokens,
+                                                 const std::string &cat,
+                                                 Logger &logger);
 
   private:
     /**
@@ -77,7 +76,7 @@ class Parser
      * (`std::string`)
      * @return A sequence of terms (`SyntaxNode`)
      */
-    std::optional<std::vector<std::unique_ptr<SyntaxNode>>>
+    std::optional<std::vector<SyntaxNode>>
     TryParseVariant(std::span<Token> tokens,
                     const std::vector<std::string> &ruleVariant,
                     Logger &logger);

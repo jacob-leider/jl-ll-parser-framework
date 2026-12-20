@@ -32,8 +32,8 @@ struct ProgramState
     GrammarSpec grammarSpec;
     std::string rawInput = std::string("");
     std::optional<std::vector<Token>> tokens = {std::nullopt};
-    std::unique_ptr<SyntaxNode> parsedTerm;
     // All members whose types are derived from `Term` will hold a span that may
     // point at `tokens`. These members are declared declared AFTER `tokens` so
     // that all references to `tokens` are cleared before `tokens` is destroyed.
+    std::optional<SyntaxNode> parsedTerm = {std::nullopt};
 };

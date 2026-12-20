@@ -52,10 +52,7 @@ class TerminalData
 class NonTerminalData
 {
   public:
-    NonTerminalData(std::vector<std::unique_ptr<SyntaxNode>> subs)
-        : _subs(std::move(subs))
-    {
-    }
+    NonTerminalData(std::vector<SyntaxNode> subs);
     NonTerminalData(NonTerminalData &&) = default;
     NonTerminalData(const NonTerminalData &) = default;
     NonTerminalData &operator=(NonTerminalData &&) = default;
@@ -67,7 +64,7 @@ class NonTerminalData
   private:
     /// The sequence of terms on the righthand side of a production rule. Not
     /// set for terminal symbols.
-    std::vector<std::unique_ptr<SyntaxNode>> _subs;
+    std::vector<SyntaxNode> _subs;
 };
 
 /**
@@ -86,12 +83,11 @@ class SyntaxNode
                TerminalData terminalData);
     SyntaxNode(SyntaxNode &&) = default;
     SyntaxNode(const SyntaxNode &) = default;
-    SyntaxNode &operator=(SyntaxNode &&) = delete;
-    SyntaxNode &operator=(const SyntaxNode &) = delete;
+    SyntaxNode &operator=(SyntaxNode &&) = default;
+    SyntaxNode &operator=(const SyntaxNode &) = default;
     ~SyntaxNode() = default;
 
-    static std::unique_ptr<SyntaxNode> FromTokens(std::span<const Token> tokens,
-                                                  Logger &logger);
+    static SyntaxNode FromTokens(std::span<const Token> tokens, Logger &logger);
 
     /**
      * Size in tokens
@@ -122,7 +118,7 @@ class SyntaxNode
     /// referred to as a syntax category. The name here is bound to change.
     /// Const because the nature of a a syntax node is dependent on the context
     /// of its syntax category.
-    const std::string &_cat;
+    std::string _cat;
 
     /// Tokens consumed by this term.
     std::span<const Token> _tokens;

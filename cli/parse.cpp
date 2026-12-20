@@ -1,7 +1,9 @@
 #include "parse.h"
 #include "../src/parse/Parser.h"
 #include "ProgramState.h"
+#include <algorithm>
 #include <span>
+#include <utility>
 
 // TODO: Move more strings to help.h
 
@@ -30,13 +32,8 @@ int doParsing(ProgramState &programState)
 
     Parser parser(programState.grammarSpec);
     Logger logger(Logger::Loud);
-
-    auto term = parser.ParseTokenSequence(
-        std::span<Token>(programState.tokens.value()), logger);
-
     programState.parsedTerm = parser.ParseTokenSequence(tokens, logger);
-
-    bool parserPassed = !!programState.parsedTerm;
+    bool parserPassed = programState.parsedTerm.has_value();
 
     printLine(formatHeader2(
         parserPassed ? "Status: success - Term is syntactically valid."
