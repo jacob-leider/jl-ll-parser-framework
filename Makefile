@@ -12,21 +12,39 @@ CXXFLAGS = -glldb -O0 --std=c++20 -I/opt/homebrew/include
 
 BUILD_DIR = build
 
-MAIN_SRCS = src/main.cpp
 TEST_SRCS = tests/main.cpp
 
-# SRCS = ...
+CLI_SRCS = cli/format.cpp \
+					 cli/args.cpp \
+					 cli/lex.cpp \
+					 cli/main.cpp \
+					 cli/parse.cpp \
+					 cli/help.cpp
 
-MAIN_OBJS = $(patsubst %.cpp,$(BUILD_DIR)/%.o,$(MAIN_SRCS))
+SRCS = src/parse/SyntaxNode.cpp \
+			 src/parse/Parser.cpp \
+			 src/grammar/Grammar.cpp \
+			 src/lex/Lexer.cpp \
+			 src/lex/Token.cpp \
+			 src/helpers/Flags.cpp \
+			 src/helpers/Logger.cpp
+
+
+GRAMMAR_SRCS = grammars/utlc.cpp \
+							 grammars/stlc.cpp
+
 TEST_OBJS = $(patsubst %.cpp,$(BUILD_DIR)/%.o,$(TEST_SRCS))
+CLI_OBJS = $(patsubst %.cpp,$(BUILD_DIR)/%.o,$(CLI_SRCS))
+GRAMMAR_OBJS = $(patsubst %.cpp,$(BUILD_DIR)/%.o,$(GRAMMAR_SRCS))
+
 OBJS = $(patsubst %.cpp,$(BUILD_DIR)/%.o,$(SRCS))
 
 all: main test
 
-main: $(OBJS) $(MAIN_OBJS)
+main: $(GRAMMAR_OBJS) $(OBJS) $(CLI_OBJS)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 
-test: $(OBJS) $(TEST_OBJS)
+test: $(GRAMMAR_OBJS) $(OBJS) $(TEST_OBJS)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 
 build/%.o: %.cpp

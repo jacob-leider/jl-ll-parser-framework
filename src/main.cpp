@@ -1,7 +1,9 @@
+#include "lex/Lexer.h"
+#include "lex/stlc.h"
+#include "lex/untypedlambdacalculus.h"
 #include <array>
 #include <cstddef>
 #include <getopt.h>
-#include <iostream>
 
 int main(int argc, char **argv)
 {
@@ -44,6 +46,9 @@ int main(int argc, char **argv)
     {
         positional_args.emplace_back(argv[i]);
     }
+
+    // TEST
+    Lexer lexer(UntypedLambdaCalculusTokens());
 
     return 0;
 }
