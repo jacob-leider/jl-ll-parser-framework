@@ -8,12 +8,14 @@
 #include <stdexcept>
 #include <utility>
 
+// TODO: Keep track of position for logging purposes
+
 std::optional<std::vector<SyntaxNode>>
 Parser::TryParseVariant(std::span<Token> tokens,
                         const std::vector<std::string> &ruleVariant,
                         Logger &logger)
 {
-    logger.LogEntry("Enter: TryParseVariant");
+    logger.LogEntry("(TryParseVariant) Enter");
 
     std::vector<SyntaxNode> subs;
     subs.reserve(ruleVariant.size());
@@ -26,7 +28,7 @@ Parser::TryParseVariant(std::span<Token> tokens,
         auto subOpt = ParseTokenSequence(tokens.subspan(pos), cat, logger);
         if (!subOpt.has_value())
         {
-            logger.LogExit("TryParseVariant failed");
+            logger.LogExit("(TryParseVariant) failed");
 
             return {std::nullopt};
         }
@@ -46,7 +48,7 @@ Parser::TryParseVariant(std::span<Token> tokens,
         subs.push_back(std::move(sub));
     }
 
-    logger.LogExit("TryParseVariant succeeded");
+    logger.LogExit("(TryParseVariant) succeeded");
 
     return subs;
 }
@@ -82,7 +84,7 @@ std::optional<SyntaxNode> Parser::ParseTokenSequence(std::span<Token> tokens,
                                                      Logger &logger)
 {
     logger.LogEntry(
-        std::format("Enter: ParseTokenSequence (symbol = {})", cat));
+        std::format("(ParseTokenSequence) Enter (symbol: {})", cat));
 
     // First, try to construct it as a terminal symbol.
     if (_grammar.TerminalSymbols().contains(cat))
@@ -92,7 +94,7 @@ std::optional<SyntaxNode> Parser::ParseTokenSequence(std::span<Token> tokens,
             return std::nullopt;
         }
 
-        logger.LogExit("Terminal symbol constructed");
+        logger.LogExit("(ParseTokenSequence) Terminal symbol constructed");
 
         return SyntaxNode(
             cat,
@@ -108,6 +110,9 @@ std::optional<SyntaxNode> Parser::ParseTokenSequence(std::span<Token> tokens,
     }
 
     const auto &ruleVariants = _grammar.ProductionRules()[cat];
+
+    logger.Log(std::format("(ParseTokenSequence) Trying {} variants",
+                           ruleVariants.size()));
 
     // Now our job is to match `tokens` to `rhs` and construct a production rule
     // with the results. We try each variant in the order specified.
@@ -131,10 +136,12 @@ std::optional<SyntaxNode> Parser::ParseTokenSequence(std::span<Token> tokens,
 
         auto tokensConsumed = tokens.subspan(0, numTokensConsumed);
 
-        logger.LogExit("Nonterminal symbol constructed");
+        logger.LogExit("(ParseTokenSequence) Nonterminal symbol constructed");
 
         return SyntaxNode(cat, tokensConsumed, std::move(subs));
     }
+
+    logger.LogExit("(ParseTokenSequence) failed");
 
     return std::nullopt;
 }

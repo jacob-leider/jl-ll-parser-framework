@@ -26,8 +26,8 @@ class Grammar
     const auto &TerminalSymbols() { return _terminalSymbols; }
 
   private:
-    void ConsumeRuleChoice(const ProductionRuleSpec &rule);
-    void ConsumeRuleConcat(const ProductionRuleSpec &rule);
+    void ConsumeRuleChoice(const ProductionRule &rule);
+    void ConsumeRuleConcat(const ProductionRule &rule);
 
     /// Set of syntax categories that may root a syntax tree. By default, this
     /// is all syntax categories.

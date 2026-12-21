@@ -9,46 +9,31 @@ GrammarSpec Grammars::UTLCGrammarSpec()
             },
         .productionRules =
             {
-                {
-                    .type = ProductionRuleType::Choice,
-                    .symbolName = "term",
-                    .subs =
-                        {
-                            "abs",
-                            "app",
-                            "var",
-                        },
-                },
-                {
-                    .type = ProductionRuleType::Concat,
-                    .symbolName = "abs",
-                    .subs =
-                        {
-                            "lambda",
-                            "var",
-                            "dot",
-                            "term",
-                        },
-                },
-                {
-                    .type = ProductionRuleType::Concat,
-                    .symbolName = "app",
-                    .subs =
-                        {
-                            "lparen",
-                            "term",
-                            "term",
-                            "rparen",
-                        },
-                },
-                {
-                    .type = ProductionRuleType::Concat,
-                    .symbolName = "var",
-                    .subs =
-                        {
-                            "name",
-                        },
-                },
+                ProductionRule("term",
+                               {
+                                   "abs",
+                                   "app",
+                                   "var",
+                               }),
+                ProductionRule("abs",
+                               {
+                                   "lambda",
+                                   "var",
+                                   "dot",
+                                   "term",
+                               }),
+                ProductionRule("app",
+                               {
+                                   "lparen",
+                                   "term",
+                                   "term",
+                                   "rparen",
+                               }),
+                ProductionRule("var",
+                               {
+                                   "name",
+                               }),
+
             },
         .terminalSymbolDefinitions =
             {

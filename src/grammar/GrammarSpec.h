@@ -13,6 +13,9 @@ struct TokenInfo
 struct GrammarSpec
 {
     std::vector<std::string> startSymbols;
-    std::vector<ProductionRuleSpec> productionRules;
+    std::vector<ProductionRule> productionRules;
     std::vector<TokenInfo> terminalSymbolDefinitions;
 };
+
+std::vector<ProductionRule>
+ReduceToConcatRules(const std::vector<ProductionRule> &productionRules);

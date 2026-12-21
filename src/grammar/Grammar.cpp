@@ -2,6 +2,8 @@
 #include "GrammarSpec.h"
 #include "ProductionRule.h"
 
+#include <format>
+#include <iostream>
 #include <queue>
 #include <stdexcept>
 #include <string>
@@ -9,42 +11,6 @@
 #include <unordered_set>
 #include <utility>
 #include <vector>
-
-// Helper to combine multiple lambdas into one visitor
-template <class... Ts> struct overloaded : Ts...
-{
-    using Ts::operator()...;
-};
-
-/// From a list of production rules that may be concat or variant rules,
-/// generate a list of concat rules that define the same grammar.
-std::vector<ProductionRuleSpec>
-reduceToConcatRules(const std::vector<ProductionRuleSpec> &productionRules)
-{
-    std::vector<ProductionRuleSpec> concatRules;
-
-    for (const auto &productionRule : productionRules)
-    {
-        if (productionRule.type == ProductionRuleType::Choice)
-        {
-            const auto &lhs = productionRule.symbolName;
-            for (const auto &rhsVariant : productionRule.subs)
-            {
-                concatRules.push_back(ProductionRuleSpec{
-                    .type = ProductionRuleType::Concat,
-                    .symbolName = lhs,
-                    .subs = {rhsVariant},
-                });
-            }
-        }
-        else if (productionRule.type == ProductionRuleType::Concat)
-        {
-            concatRules.push_back(productionRule);
-        }
-    }
-
-    return concatRules;
-}
 
 std::pair<std::unordered_set<std::string>, std::unordered_set<std::string>>
 FindTerminalAndUnreachableSymbols(
@@ -125,7 +91,7 @@ Grammar::Grammar(const GrammarSpec &grammarSpec)
     // Convert the given rules to a reduced representation where each
     // nonterminal symbol only appears in the LHS of one rule.
     const auto &reducedProductionRules =
-        reduceToConcatRules(grammarSpec.productionRules);
+        ReduceToConcatRules(grammarSpec.productionRules);
 
     for (const auto &productionRule : reducedProductionRules)
     {
@@ -139,10 +105,10 @@ Grammar::Grammar(const GrammarSpec &grammarSpec)
     _terminalSymbols = terminalSymbols;
 }
 
-void Grammar::ConsumeRuleConcat(const ProductionRuleSpec &ruleSpec)
+void Grammar::ConsumeRuleConcat(const ProductionRule &ruleSpec)
 {
-    const auto &lhs = ruleSpec.symbolName;
-    const auto &rhs = ruleSpec.subs;
+    const auto &lhs = ruleSpec.SymbolName();
+    const auto &rhs = ruleSpec.RHS();
 
     if (lhs.empty())
     {
@@ -156,18 +122,20 @@ void Grammar::ConsumeRuleConcat(const ProductionRuleSpec &ruleSpec)
         throw std::runtime_error("RHS of production rule is empty");
     }
 
-    if (ruleSpec.type != ProductionRuleType::Concat)
+    if (rhs.size() > 1)
     {
-        throw std::runtime_error(
-            "Non-concat type production rule passed to ConsumeRuleConcat");
+        throw std::runtime_error(std::format(
+            "Expected one rule variant, received {} variants", rhs.size()));
     }
 
-    if (rhs.front() == lhs)
+    const auto &rhsVariant = rhs.front();
+
+    if (rhsVariant.front() == lhs)
     {
         // Invalid for an ll gramar
         throw std::runtime_error("Left-recursion encountered");
     }
 
     // Should be fine.
-    _productionRules[lhs].push_back(rhs);
+    _productionRules[lhs].push_back(rhsVariant);
 }
