@@ -33,7 +33,7 @@ int doTokenization(ProgramState &programState)
         lexFlags.Set(AppendEndToken);
     }
 
-    Lexer lexer(programState.grammarSpec.terminalSymbolDefinitions);
+    Lexer lexer(programState.grammarSpec);
     Logger logger(Logger::Loud);
     auto tokensMaybe = lexer.Tokenize(input, logger, lexFlags);
 

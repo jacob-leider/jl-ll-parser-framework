@@ -23,7 +23,8 @@
 class Parser
 {
   public:
-    Parser(const GrammarSpec &grammarSpec) : _grammar(Grammar(grammarSpec)) {};
+    Parser(const GrammarSpecBNF &grammarSpec)
+        : _grammar(Grammar(grammarSpec)) {};
 
     Parser(Parser &&) = default;
     Parser(const Parser &) = default;
@@ -42,32 +43,26 @@ class Parser
     std::optional<SyntaxNode> ParseTokenSequence(std::span<Token> tokens,
                                                  Logger &logger);
 
-    // TODO: Do we actually want this to be public? Similar (though slightly
-    // weaker) behavior can be achieved by specifying start symbols.
-    std::optional<SyntaxNode> ParseTokenSequence(std::span<Token> tokens,
-                                                 const std::string &cat,
+    /**
+     * TODO: brief
+     *
+     * TODO: Detail
+     */
+    static std::optional<SyntaxNode> ParseSymbol(std::span<Token> tokens,
+                                                 const std::string &symbol,
+                                                 const Grammar &grammar,
                                                  Logger &logger);
 
-  private:
     /**
-     * Try to parse a sequence of tokens into a sequence of terms according to a
-     * sequence of syntax categories.
+     * TODO: brief
      *
-     * Given a sequence of tokens, try to construct a sequence of terms whose
-     * syntax categories match a given sequence `ruleVariant`.
-     *
-     * @param tokens A sequence (`std::vector`) of tokens (`Token`)
-     * @param ruleVariant A sequence (`std::vector`) of syntax categories
-     * (`std::string`)
-     * @return A sequence of terms (`SyntaxNode`)
+     * TODO: Detail
      */
-    std::optional<std::vector<SyntaxNode>>
-    TryParseVariant(std::span<Token> tokens,
-                    const std::vector<std::string> &ruleVariant,
-                    Logger &logger);
+    static std::optional<std::vector<SyntaxNode>>
+    ParseVariant(std::span<Token> tokens,
+                 const std::vector<std::string> &ruleVariant,
+                 const Grammar &grammar, Logger &logger);
 
-    // TODO: Wrap the grammar specification members in a data class, and require
-    // an instance to instantiate a `Parser`.
-
+  private:
     Grammar _grammar;
 };

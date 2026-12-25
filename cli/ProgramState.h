@@ -29,7 +29,7 @@ struct CommandLineArgs
 struct ProgramState
 {
     CommandLineArgs commandLineArgs = {};
-    GrammarSpec grammarSpec;
+    GrammarSpecBNF grammarSpec;
     std::string rawInput = std::string("");
     std::optional<std::vector<Token>> tokens = {std::nullopt};
     // All members whose types are derived from `Term` will hold a span that may

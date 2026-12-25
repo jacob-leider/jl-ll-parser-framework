@@ -1,62 +1,87 @@
 #include "grammars.h"
 
-GrammarSpec Grammars::UTLCGrammarSpec()
+GrammarSpecBNF Grammars::UTLCGrammarSpec()
 {
-    const GrammarSpec stlcGrammarSpec{
+    const GrammarSpecBNF stlcGrammarSpec{
         .startSymbols =
             {
                 "term",
             },
         .productionRules =
             {
-                ProductionRule("term",
-                               {
-                                   "abs",
-                                   "app",
-                                   "var",
-                               }),
-                ProductionRule("abs",
-                               {
-                                   "lambda",
-                                   "var",
-                                   "dot",
-                                   "term",
-                               }),
-                ProductionRule("app",
-                               {
-                                   "lparen",
-                                   "term",
-                                   "term",
-                                   "rparen",
-                               }),
-                ProductionRule("var",
-                               {
-                                   "name",
-                               }),
+                {
+                    .lhs = "term",
+                    .rhs =
+                        {
+                            {
+                                "abs",
+                            },
+                            {
+                                "app",
+                            },
+                            {
+                                "var",
+                            },
+                        },
+                },
+                {
+                    .lhs = "abs",
+                    .rhs =
+                        {
+                            {
+                                "lambda",
+                                "var",
+                                "dot",
+                                "term",
+                            },
+                        },
+                },
+                {
+                    .lhs = "app",
+                    .rhs =
+                        {
+                            {
+                                "lparen",
+                                "term",
+                                "term",
+                                "rparen",
+                            },
+                        },
+                },
+                {
+                    .lhs = "var",
+                    .rhs =
+                        {
+                            {
+                                "name",
+                            },
+                        },
+                },
 
             },
-        .terminalSymbolDefinitions =
+        .terminalRules =
             {
                 {
+                    .symbol = "name",
                     .pattern = "[a-z,A-Z]+",
-                    .name = "name",
                 },
                 {
+                    .symbol = "lambda",
                     .pattern = "λ",
-                    .name = "lambda",
                 },
                 {
+                    .symbol = "dot",
                     .pattern = "\\.",
-                    .name = "dot",
                 },
                 {
+                    .symbol = "lparen",
                     .pattern = "\\(",
-                    .name = "lparen",
                 },
                 {
+                    .symbol = "rparen",
                     .pattern = "\\)",
-                    .name = "rparen",
                 },
+
             },
     };
 

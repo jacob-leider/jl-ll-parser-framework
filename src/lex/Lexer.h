@@ -4,6 +4,7 @@
 #include "../helpers/Flags.h"
 #include "../helpers/Logger.h"
 
+#include "../grammar/Grammar.h"
 #include "Token.h"
 #include <getopt.h>
 #include <iostream>
@@ -20,7 +21,7 @@ enum LexFlag
 class Lexer
 {
   public:
-    Lexer(const std::vector<TokenInfo> &tokenDefinitions);
+    Lexer(const GrammarSpecBNF &grammarSpec);
     Lexer(Lexer &&) = default;
     Lexer(const Lexer &) = default;
     Lexer &operator=(Lexer &&) = default;
@@ -31,13 +32,14 @@ class Lexer
                                                Logger &logger, Flags flags);
 
   private:
-    struct CompiledTokenInfo
+    struct CompiledTokenSpec
     {
-        TokenInfo info;
+        TerminalRule info;
         std::regex compiledRegex;
     };
 
     friend Token::Token(const std::string &tokenType, const std::string &raw);
 
-    std::vector<CompiledTokenInfo> _tokenDefinitions;
+    Grammar _grammar;
+    std::vector<CompiledTokenSpec> _tokenDefinitions;
 };

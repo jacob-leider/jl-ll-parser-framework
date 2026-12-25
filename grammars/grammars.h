@@ -4,6 +4,6 @@
 
 namespace Grammars
 {
-GrammarSpec UTLCGrammarSpec();
-GrammarSpec STLCGrammarSpec();
+GrammarSpecBNF UTLCGrammarSpec();
+GrammarSpecBNF STLCGrammarSpec();
 } // namespace Grammars

@@ -1,43 +1,53 @@
 #pragma once
 
+#include <stdexcept>
 #include <string>
+#include <unordered_map>
 #include <utility>
 #include <vector>
-
-using ProductionRuleRHSVariant = std::vector<std::string>;
-using ProductionRuleRHS = std::vector<ProductionRuleRHSVariant>;
 
 // TODO: We want a production rule to be able to choose between a variant and a
 // vector of variants. Solution: One class, multiple constructors.
 
-/// `type` determines how the rule is interpreted.
-/// "Choice" means `_name` ::= `_subs[0]` | `subs[1]` | ...
-/// "Concat" means _`name` ::= `subs[0]` `subs[1]` ...
-class ProductionRule
+/// IR = "internal representation"
+///
+/// This is a simpler representation to reason about algorithmically. `type`
+/// determines how the rule is interpreted.
+///
+/// * `Altern` means `_name` ::= `_subs[0]` | `subs[1]` | ...
+///
+/// * `Concat` means `_name` ::= `subs[0]` `subs[1]` ...
+///
+/// Note that these are strictly weaker than `ProductionRule`s in the sense that
+/// a `ProductionRuleIR` can be represented by a `ProductionRule`, but a
+/// `ProductionRule` cannot always be represented by a `ProductionRuleIR`.
+class ProductionRuleIR
 {
   public:
-    ProductionRule(std::string symbolName, ProductionRuleRHS rhs)
-        : _symbolName(std::move(symbolName)), _rhs(std::move(rhs))
-    {
-    }
+    ProductionRuleIR(std::string symbolName, std::vector<std::string> rhs,
+                     bool isConcat = true);
 
-    ProductionRule(std::string symbolName, ProductionRuleRHSVariant rhs)
-        : _symbolName(std::move(symbolName)), _rhs({std::move(rhs)})
-    {
-    }
+    ProductionRuleIR(ProductionRuleIR &&) = default;
+    ProductionRuleIR(const ProductionRuleIR &) = default;
+    ProductionRuleIR &operator=(ProductionRuleIR &&) = default;
+    ProductionRuleIR &operator=(const ProductionRuleIR &) = default;
+    ~ProductionRuleIR() = default;
 
-    ProductionRule(ProductionRule &&) = default;
-    ProductionRule(const ProductionRule &) = default;
-    ProductionRule &operator=(ProductionRule &&) = default;
-    ProductionRule &operator=(const ProductionRule &) = default;
-    ~ProductionRule() = default;
-
-    [[nodiscard]] std::string SymbolName() const { return _symbolName; }
-    [[nodiscard]] const ProductionRuleRHS &RHS() const { return _rhs; }
-
-    [[nodiscard]] bool IsConcatRule() const { return _rhs.size() == 1; }
+    [[nodiscard]] bool IsConcat() const { return _isConcat; }
+    [[nodiscard]] bool IsAltern() const { return !_isConcat; }
 
   private:
+    bool _isConcat;
     std::string _symbolName;
-    ProductionRuleRHS _rhs;
+    std::vector<std::string> _rhs;
 };
+
+struct ProductionRule
+{
+    std::string lhs;
+    std::vector<std::string> rhs;
+};
+
+/// Helper for IndexProductionRules
+std::unordered_map<std::string, std::vector<std::vector<std::string>>>
+BuildRuleMap(const std::vector<ProductionRule> &rules);

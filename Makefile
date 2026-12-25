@@ -25,6 +25,9 @@ SRCS = src/parse/SyntaxNode.cpp \
 			 src/parse/Parser.cpp \
 			 src/grammar/Grammar.cpp \
 			 src/grammar/GrammarSpec.cpp \
+			 src/grammar/ProductionRule.cpp \
+			 src/grammar/ProductionRuleBNF.cpp \
+			 src/grammar/TerminalRule.cpp \
 			 src/lex/Lexer.cpp \
 			 src/lex/Token.cpp \
 			 src/helpers/Flags.cpp \

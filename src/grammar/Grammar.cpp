@@ -1,141 +1,57 @@
 #include "Grammar.h"
 #include "GrammarSpec.h"
 #include "ProductionRule.h"
-
 #include <format>
-#include <iostream>
-#include <queue>
 #include <stdexcept>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <utility>
-#include <vector>
 
-std::pair<std::unordered_set<std::string>, std::unordered_set<std::string>>
-FindTerminalAndUnreachableSymbols(
-    const std::unordered_map<std::string, std::vector<RuleVariant>>
-        &productionRules,
-    const std::vector<std::string> &startSymbols)
+Grammar::Grammar(const GrammarSpecBNF &grammarSpec)
+    : _indexedProductionRules(IndexProductionRules(grammarSpec.productionRules))
 {
-    std::unordered_set<std::string> visited;
-    std::queue<std::string> ruleQueue;
-    for (const auto &startSymbol : startSymbols)
-    {
-        ruleQueue.push(startSymbol);
-        visited.insert(startSymbol);
-    }
+    _startSymbols = GetStartSymbols(grammarSpec);
+    _indexedProductionRules = IndexProductionRules(grammarSpec.productionRules);
+    _indexedTerminalRules = IndexTerminalRules(grammarSpec.terminalRules);
 
-    // BFS to visit everything reachable and identify terminal symbols
-    std::unordered_set<std::string> terminalSymbols;
-    while (!ruleQueue.empty())
-    {
-        const auto &curr = ruleQueue.front();
-        ruleQueue.pop();
-
-        if (!productionRules.contains(curr))
-        {
-            terminalSymbols.insert(curr);
-            continue;
-        }
-
-        for (const auto &ruleVariant : productionRules.at(curr))
-        {
-            for (const auto &next : ruleVariant)
-            {
-                if (visited.contains(next))
-                {
-                    continue;
-                }
-
-                ruleQueue.push(next);
-                visited.insert(next);
-            }
-        }
-    }
-
-    // Now we compute unreachable symbols
-    std::unordered_set<std::string> unreachableSymbols;
-    for (const auto &[lhs, rhs] : productionRules)
-    {
-        if (visited.contains(lhs))
-        {
-            continue;
-        }
-
-        // lhs is unreachable from the given start symbols
-        unreachableSymbols.insert(lhs);
-
-        // There may be terminal symbols on the RHS of this rule that are
-        // unreachable form the given start symbols.
-        for (const auto &ruleVariant : rhs)
-        {
-            for (const auto &sub : ruleVariant)
-            {
-                if (visited.contains(sub))
-                {
-                    continue;
-                }
-
-                unreachableSymbols.insert(sub);
-            }
-        }
-    }
-
-    return {terminalSymbols, unreachableSymbols};
-}
-
-Grammar::Grammar(const GrammarSpec &grammarSpec)
-    : _startSymbols(grammarSpec.startSymbols)
-{
-    // Convert the given rules to a reduced representation where each
-    // nonterminal symbol only appears in the LHS of one rule.
-    const auto &reducedProductionRules =
-        ReduceToConcatRules(grammarSpec.productionRules);
-
-    for (const auto &productionRule : reducedProductionRules)
-    {
-        ConsumeRuleConcat(productionRule);
-    }
-
-    // Find terminal symbols
-    const auto &[terminalSymbols, unreachableSymbols] =
-        FindTerminalAndUnreachableSymbols(_productionRules, _startSymbols);
+    auto [terminalSymbols, unreachableSymbols] =
+        FindTerminalAndUnreachableSymbols(_startSymbols,
+                                          _indexedProductionRules);
 
     _terminalSymbols = terminalSymbols;
+
+    for (const auto &terminalRule : grammarSpec.terminalRules)
+    {
+        auto terminalSymbol = terminalRule.symbol;
+        if (!_terminalSymbols.contains(terminalSymbol))
+        {
+            // Symbol is defined but never used. Not throw-worthy.
+            _unreachableTerminalSymbols.insert(terminalSymbol);
+        }
+    }
+
+    // TODO: Goal is to throw if a terminal symbol is found with no spec
+    for (const auto &terminalSymbol : _terminalSymbols)
+    {
+        auto maybeRule = _indexedTerminalRules.Get(terminalSymbol);
+        if (!maybeRule.has_value())
+        {
+            // Rule us used but not defined. Throw-worthy.
+            throw std::runtime_error(std::format(
+                "Terminal symbol '{}' is reachable from given start symbols, "
+                "but no terminal rule is defined for it. What do you expect me "
+                "to do when I come across a {}?",
+                terminalSymbol, terminalSymbol));
+        }
+    }
+
+    _unreachableSymbols = unreachableSymbols;
 }
 
-void Grammar::ConsumeRuleConcat(const ProductionRule &ruleSpec)
+std::optional<ProductionRuleBNF>
+Grammar::ProductionRuleFor(const std::string &symbol) const
 {
-    const auto &lhs = ruleSpec.SymbolName();
-    const auto &rhs = ruleSpec.RHS();
+    return _indexedProductionRules.Get(symbol);
+}
 
-    if (lhs.empty())
-    {
-        throw std::runtime_error("Production rule has an empty name");
-    }
-
-    if (rhs.empty())
-    {
-        // This is not how you define terminal symbols. Production rules must
-        // have a nonemtpy RHS.
-        throw std::runtime_error("RHS of production rule is empty");
-    }
-
-    if (rhs.size() > 1)
-    {
-        throw std::runtime_error(std::format(
-            "Expected one rule variant, received {} variants", rhs.size()));
-    }
-
-    const auto &rhsVariant = rhs.front();
-
-    if (rhsVariant.front() == lhs)
-    {
-        // Invalid for an ll gramar
-        throw std::runtime_error("Left-recursion encountered");
-    }
-
-    // Should be fine.
-    _productionRules[lhs].push_back(rhsVariant);
+bool Grammar::IsTerminalSymbol(const std::string &symbol) const
+{
+    return _terminalSymbols.contains(symbol);
 }

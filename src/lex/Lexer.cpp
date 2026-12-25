@@ -7,10 +7,10 @@
 
 static constexpr std::string SkippableWhitespace = " \t\n\r\f\v";
 
-Lexer::Lexer(const std::vector<TokenInfo> &tokenDefinitions)
+Lexer::Lexer(const GrammarSpecBNF &grammarSpec) : _grammar(Grammar(grammarSpec))
 {
-    _tokenDefinitions.reserve(tokenDefinitions.size());
-    for (const auto &tokenInfo : tokenDefinitions)
+    _tokenDefinitions.reserve(grammarSpec.terminalRules.size());
+    for (const auto &tokenInfo : grammarSpec.terminalRules)
     {
         auto compiledRegex = std::regex(tokenInfo.pattern);
         _tokenDefinitions.emplace_back(tokenInfo, compiledRegex);
@@ -71,13 +71,14 @@ std::optional<std::vector<Token>> Lexer::Tokenize(const std::string &input,
                 "Matched an empty string. Patterns cannot match empty "
                 "strings to ensure lexing will terminate. Name: {}, Pattern: "
                 "{}",
-                _tokenDefinitions[failCount].info.name,
+                _tokenDefinitions[failCount].info.symbol,
                 _tokenDefinitions[failCount].info.pattern));
             return {std::nullopt};
         }
 
         // We didn't fail. Construct a token.
-        auto tok = Token(_tokenDefinitions[failCount].info.name, match.str(0));
+        auto tok =
+            Token(_tokenDefinitions[failCount].info.symbol, match.str(0));
 
         tokens.push_back(tok);
 

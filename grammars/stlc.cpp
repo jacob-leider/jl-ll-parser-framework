@@ -1,71 +1,100 @@
 #include "grammars.h"
 
-GrammarSpec Grammars::STLCGrammarSpec()
+GrammarSpecBNF Grammars::STLCGrammarSpec()
 {
-    const GrammarSpec stlcGrammarSpec{
+    const GrammarSpecBNF stlcGrammarSpec{
         .startSymbols =
             {
                 "term",
             },
         .productionRules =
             {
-                ProductionRule("term",
-                               ProductionRuleRHS{
-                                   {"abs"},
-                                   {"app"},
-                                   {"var"},
-                               }),
-                ProductionRule("abs",
-                               {
-                                   "lambda",
-                                   "var",
-                                   "colon",
-                                   "type",
-                                   "dot",
-                                   "term",
-                               }),
-                ProductionRule("app",
-                               {
-                                   "lparen",
-                                   "term",
-                                   "term",
-                                   "rparen",
-                               }),
-                ProductionRule("var",
-                               {
-                                   "name",
-                               }),
-                ProductionRule("type",
-                               {
-                                   "name",
-                               }),
+                {
+                    .lhs = "term",
+                    .rhs =
+                        {
+                            {
+                                "abs",
+                            },
+                            {
+                                "app",
+                            },
+                            {
+                                "var",
+                            },
+                        },
+                },
+                {
+                    .lhs = "abs",
+                    .rhs =
+                        {
+                            {
+                                "lambda",
+                                "var",
+                                "colon",
+                                "type",
+                                "dot",
+                                "term",
+                            },
+                        },
+                },
+                {
+                    .lhs = "app",
+                    .rhs =
+                        {
+                            {
+                                "lparen",
+                                "term",
+                                "term",
+                                "rparen",
+                            },
+                        },
+                },
+                {
+                    .lhs = "var",
+                    .rhs =
+                        {
+                            {
+                                "name",
+                            },
+                        },
+                },
+                {
+                    .lhs = "type",
+                    .rhs =
+                        {
+                            {
+                                "name",
+                            },
+                        },
+                },
 
             },
-        .terminalSymbolDefinitions =
+        .terminalRules =
             {
                 {
+                    .symbol = "name",
                     .pattern = "[a-z,A-Z]+",
-                    .name = "name",
                 },
                 {
+                    .symbol = "lambda",
                     .pattern = "λ",
-                    .name = "lambda",
                 },
                 {
+                    .symbol = "dot",
                     .pattern = "\\.",
-                    .name = "dot",
                 },
                 {
+                    .symbol = "lparen",
                     .pattern = "\\(",
-                    .name = "lparen",
                 },
                 {
+                    .symbol = "rparen",
                     .pattern = "\\)",
-                    .name = "rparen",
                 },
                 {
+                    .symbol = "colon",
                     .pattern = ":",
-                    .name = "colon",
                 },
             },
     };
