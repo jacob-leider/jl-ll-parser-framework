@@ -1,5 +1,6 @@
 #include "Parser.h"
 #include "SyntaxNode.h"
+
 #include <cstddef>
 #include <format>
 #include <getopt.h>

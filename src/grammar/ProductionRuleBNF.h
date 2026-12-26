@@ -9,6 +9,8 @@ struct ProductionRuleBNF
 {
     std::string lhs;
     std::vector<std::vector<std::string>> rhs;
+
+    void Validate() const;
 };
 
 /// Wrapper for a `std::vector` of `ProductionRule`s indexed by LHS.

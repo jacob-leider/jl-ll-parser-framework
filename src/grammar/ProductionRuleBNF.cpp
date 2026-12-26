@@ -143,3 +143,11 @@ IndexedProductionRuleSet::Get(const std::string &symbol) const
 {
     return GetRuleFromIndex(symbol, symbolRuleIndex, productionRules);
 }
+
+void ProductionRuleBNF::Validate() const
+{
+    for (const auto &rhsVariant : rhs)
+    {
+        ValidateProductionRule(lhs, rhsVariant);
+    }
+}

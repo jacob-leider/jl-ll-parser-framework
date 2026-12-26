@@ -153,6 +153,14 @@ FindTerminalAndUnreachableSymbols(const std::vector<std::string> &startSymbols,
 GrammarSpec::operator GrammarSpecBNF() const
 {
     return GrammarSpecBNF::FromGrammarSpec(*this);
+}
+
+void GrammarSpec::Validate()
+{
+    for (const auto &rule : productionRules)
+    {
+        ValidateProductionRule(rule.lhs, rule.rhs);
+    }
 };
 
 GrammarSpecBNF GrammarSpecBNF::FromGrammarSpec(const GrammarSpec &grammarSpec)
@@ -162,4 +170,12 @@ GrammarSpecBNF GrammarSpecBNF::FromGrammarSpec(const GrammarSpec &grammarSpec)
         .productionRules = ProductionRuleSetToBNF(grammarSpec.productionRules),
         .terminalRules = grammarSpec.terminalRules,
     };
+}
+
+void GrammarSpecBNF::Validate()
+{
+    for (const auto &rule : productionRules)
+    {
+        rule.Validate();
+    }
 }

@@ -38,3 +38,4 @@ void ValidateProductionRule(const std::string &lhs,
             "encounters this, it will loop indefinitely.");
     }
 }
+void ProductionRule::Validate() const { ValidateProductionRule(lhs, rhs); }

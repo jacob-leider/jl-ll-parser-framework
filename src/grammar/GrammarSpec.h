@@ -25,13 +25,7 @@ struct GrammarSpec
 
     operator GrammarSpecBNF() const;
 
-    void Validate()
-    {
-        for (const auto &rule : productionRules)
-        {
-            ValidateProductionRule(rule.lhs, rule.rhs);
-        }
-    }
+    void Validate();
 };
 
 /// Minimal info needed to define a grammar: Start symbols and production
@@ -45,16 +39,7 @@ struct GrammarSpecBNF
 
     static GrammarSpecBNF FromGrammarSpec(const GrammarSpec &grammarSpec);
 
-    void Validate()
-    {
-        for (const auto &rule : productionRules)
-        {
-            for (const auto &variant : rule.rhs)
-            {
-                ValidateProductionRule(rule.lhs, variant);
-            }
-        }
-    }
+    void Validate();
 };
 
 /// Compute the set of starting symbols for a `GrammarSpec`. If a

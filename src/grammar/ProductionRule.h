@@ -46,6 +46,8 @@ struct ProductionRule
 {
     std::string lhs;
     std::vector<std::string> rhs;
+
+    void Validate() const;
 };
 
 /// Helper for IndexProductionRules
