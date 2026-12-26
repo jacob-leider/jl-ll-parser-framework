@@ -148,3 +148,18 @@ FindTerminalAndUnreachableSymbols(const std::vector<std::string> &startSymbols,
 
     return {terminalSymbols, unreachableSymbols};
 }
+
+/// TODO: Fix the messy design pattern here
+GrammarSpec::operator GrammarSpecBNF() const
+{
+    return GrammarSpecBNF::FromGrammarSpec(*this);
+};
+
+GrammarSpecBNF GrammarSpecBNF::FromGrammarSpec(const GrammarSpec &grammarSpec)
+{
+    return {
+        .startSymbols = grammarSpec.startSymbols,
+        .productionRules = ProductionRuleSetToBNF(grammarSpec.productionRules),
+        .terminalRules = grammarSpec.terminalRules,
+    };
+}

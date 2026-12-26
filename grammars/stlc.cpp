@@ -2,7 +2,7 @@
 
 GrammarSpecBNF Grammars::STLCGrammarSpec()
 {
-    const GrammarSpecBNF stlcGrammarSpec{
+    GrammarSpecBNF stlcGrammarSpec{
         .startSymbols =
             {
                 "term",

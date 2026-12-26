@@ -85,6 +85,26 @@ GroupAndIndexRules(
     return {groupedRules, ruleIndex};
 }
 
+std::vector<ProductionRuleBNF> RuleMapToBNFRules(
+    const std::unordered_map<std::string, std::vector<std::vector<std::string>>>
+        &ruleMap)
+{
+    std::vector<ProductionRuleBNF> bnfRules;
+    bnfRules.reserve(ruleMap.size());
+    for (const auto &[lhs, rhs] : ruleMap)
+    {
+        bnfRules.emplace_back(lhs, rhs);
+    }
+    return bnfRules;
+}
+
+std::vector<ProductionRuleBNF>
+ProductionRuleSetToBNF(const std::vector<ProductionRule> &rules)
+{
+    const auto &ruleMap = BuildRuleMap(rules);
+    return RuleMapToBNFRules(ruleMap);
+}
+
 IndexedProductionRuleSet
 IndexProductionRules(const std::vector<ProductionRuleBNF> &rules)
 {

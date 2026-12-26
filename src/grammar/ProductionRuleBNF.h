@@ -32,6 +32,13 @@ GroupAndIndexRules(
     const std::unordered_map<std::string, std::vector<std::vector<std::string>>>
         &ruleMap);
 
+std::vector<ProductionRuleBNF> RuleMapToBNFRules(
+    const std::unordered_map<std::string, std::vector<std::vector<std::string>>>
+        &ruleMap);
+
+std::vector<ProductionRuleBNF>
+ProductionRuleSetToBNF(const std::vector<ProductionRule> &rules);
+
 /// Group BNF-form production rules by LHS and create a map from symbol names to
 /// indices of the corresponding grouped rules.
 IndexedProductionRuleSet
