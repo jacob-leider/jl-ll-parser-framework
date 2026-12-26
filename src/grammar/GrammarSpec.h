@@ -5,6 +5,7 @@
 #include "TerminalRule.h"
 #include <format>
 #include <initializer_list>
+#include <iostream>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -23,6 +24,14 @@ struct GrammarSpec
     std::vector<TerminalRule> terminalRules;
 
     operator GrammarSpecBNF() const;
+
+    void Validate()
+    {
+        for (const auto &rule : productionRules)
+        {
+            ValidateProductionRule(rule.lhs, rule.rhs);
+        }
+    }
 };
 
 /// Minimal info needed to define a grammar: Start symbols and production
@@ -35,6 +44,17 @@ struct GrammarSpecBNF
     std::vector<TerminalRule> terminalRules;
 
     static GrammarSpecBNF FromGrammarSpec(const GrammarSpec &grammarSpec);
+
+    void Validate()
+    {
+        for (const auto &rule : productionRules)
+        {
+            for (const auto &variant : rule.rhs)
+            {
+                ValidateProductionRule(rule.lhs, variant);
+            }
+        }
+    }
 };
 
 /// Compute the set of starting symbols for a `GrammarSpec`. If a

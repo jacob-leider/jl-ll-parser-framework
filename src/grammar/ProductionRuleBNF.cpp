@@ -3,24 +3,6 @@
 #include <string>
 #include <vector>
 
-static void ValidateVariant(const std::string &lhs,
-                            const std::vector<std::string> &rhsVariant)
-{
-    if (rhsVariant.empty())
-    {
-        throw std::runtime_error(
-            "Production rule variant is empty. I could just let the parser "
-            "ignore it, but no. This ends here.");
-    }
-
-    if (rhsVariant.front() == lhs)
-    {
-        throw std::runtime_error(
-            "Production rule is left-recursive. If the LL algorithm "
-            "encounters this, it will loop indefinitely.");
-    }
-}
-
 void ValidateProductionRuleBNF(const ProductionRuleBNF &productionRule)
 {
     const auto &lhs = productionRule.lhs;
@@ -46,7 +28,7 @@ void ValidateProductionRuleBNF(const ProductionRuleBNF &productionRule)
 
     for (const auto &rhsVariant : rhs)
     {
-        ValidateVariant(lhs, rhsVariant);
+        ValidateProductionRule(lhs, rhsVariant);
     }
 }
 

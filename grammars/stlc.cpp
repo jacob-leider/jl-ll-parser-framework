@@ -5,10 +5,42 @@ GrammarSpecBNF Grammars::STLCGrammarSpec()
     GrammarSpecBNF stlcGrammarSpec{
         .startSymbols =
             {
+                // Two strata: Types and terms.
+                "type",
                 "term",
             },
         .productionRules =
             {
+                // TYPE-LEVEL
+                {
+                    .lhs = "type",
+                    .rhs =
+                        {
+                            {
+                                // Need to wrap with '(' ')' to
+                                // prevent left-recursion
+                                "functiontype",
+                            },
+                            {
+                                "name",
+                            },
+
+                        },
+                },
+                {
+                    .lhs = "functiontype",
+                    .rhs =
+                        {
+                            {
+                                "lparen",
+                                "type",
+                                "arrow",
+                                "type",
+                                "rparen",
+                            },
+                        },
+                },
+                // TERM-LEVEL
                 {
                     .lhs = "term",
                     .rhs =
@@ -59,16 +91,6 @@ GrammarSpecBNF Grammars::STLCGrammarSpec()
                             },
                         },
                 },
-                {
-                    .lhs = "type",
-                    .rhs =
-                        {
-                            {
-                                "name",
-                            },
-                        },
-                },
-
             },
         .terminalRules =
             {
@@ -95,6 +117,10 @@ GrammarSpecBNF Grammars::STLCGrammarSpec()
                 {
                     .symbol = "colon",
                     .pattern = ":",
+                },
+                {
+                    .symbol = "arrow",
+                    .pattern = "→",
                 },
             },
     };

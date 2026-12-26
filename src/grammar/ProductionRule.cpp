@@ -20,3 +20,21 @@ BuildRuleMap(const std::vector<ProductionRule> &rules)
 
     return ruleMap;
 }
+
+void ValidateProductionRule(const std::string &lhs,
+                            const std::vector<std::string> &rhs)
+{
+    if (rhs.empty())
+    {
+        throw std::runtime_error(
+            "Production rule variant is empty. I could just let the parser "
+            "ignore it, but no. This ends here.");
+    }
+
+    if (rhs.front() == lhs)
+    {
+        throw std::runtime_error(
+            "Production rule is left-recursive. If the LL algorithm "
+            "encounters this, it will loop indefinitely.");
+    }
+}

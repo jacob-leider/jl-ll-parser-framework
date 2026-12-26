@@ -9,7 +9,10 @@
 #include <string>
 #include <utility>
 
-// TODO: Keep track of position for logging purposes
+Parser::Parser(Grammar grammar) : _grammar(std::move(grammar)) {};
+
+Parser::Parser(const GrammarSpecBNF &grammarSpec)
+    : _grammar(Grammar(grammarSpec)) {};
 
 std::optional<SyntaxNode> Parser::ParseTokenSequence(std::span<Token> tokens,
                                                      Logger &logger)
@@ -26,13 +29,34 @@ std::optional<SyntaxNode> Parser::ParseTokenSequence(std::span<Token> tokens,
         logger.Log(
             std::format("[Top level] Trying start symbol \"{}\"", startSymbol));
 
-        auto term = ParseSymbol(tokens, startSymbol, _grammar, logger);
-        if (!!term)
+        auto term = ParseSymbol(tokens, 0, startSymbol, _grammar, logger);
+
+        if (!term)
         {
-            return term;
+            logger.Log(std::format("[Top level] {} failed - parse failed",
+                                   startSymbol));
+            continue;
         }
 
-        logger.Log(std::format("[Top level] {} failed", startSymbol));
+        auto size = term->size();
+
+        if (size >= tokens.size())
+        {
+            logger.Log(
+                std::format("[Top level] {} failed - too many tokens consumed",
+                            startSymbol));
+            continue;
+        }
+
+        if (tokens[size].type() != "end")
+        {
+            logger.Log(std::format(
+                "[Top level] {} failed - next token was not an 'end' token",
+                startSymbol));
+            continue;
+        }
+
+        return term;
     }
 
     return std::nullopt;
@@ -64,31 +88,35 @@ std::string getNumVariantsOrNA(const std::string &symbol,
 
 /// Try to parse a symbol from a token sequence given a grammar.
 std::optional<SyntaxNode> Parser::ParseSymbol(std::span<Token> tokens,
+                                              size_t pos,
                                               const std::string &symbol,
                                               const Grammar &grammar,
                                               Logger &logger)
 {
-    logger.LogEntry(
-        std::format("[ParseSymbol] Enter - Symbol: \"{}\". Trying {} variants.",
-                    symbol, getNumVariantsOrNA(symbol, grammar)));
+    logger.LogEntry(std::format(
+        "[ParseSymbol] Enter - Pos: {}, Symbol: \"{}\", Trying {} variants.",
+        pos, symbol, getNumVariantsOrNA(symbol, grammar)));
 
     // First, try to construct it as a terminal symbol.
     if (grammar.IsTerminalSymbol(symbol))
     {
-        const auto &firstToken = tokens[0];
-        const auto &firstTokenType = firstToken.type();
-        if (firstTokenType != symbol)
+        // TODO: Rename from "first*"
+        const auto &token = tokens[pos];
+        const auto &tokenType = token.type();
+        if (tokenType != symbol)
         {
             // TODO: Rephrase this message
-            logger.LogExit("[ParseSymbol] Wrong terminal symbol");
+            logger.LogExit(std::format(
+                "[ParseSymbol] Wrong terminal symbol '{}' (raw: '{}')",
+                tokenType, token.raw()));
+
             return std::nullopt;
         }
 
-        logger.LogExit("[ParseSymbol] Constructed (terminal)");
+        logger.LogExit(std::format("[ParseSymbol] Constructed '{}' (terminal)",
+                                   token.raw()));
 
-        return SyntaxNode(
-            symbol,
-            tokens.subspan(0, 1) /* For now these are always a single token */);
+        return SyntaxNode(symbol, tokens.subspan(pos, 1));
     }
 
     // Not a terminal symbol. Try it as a nonterminal symbol.
@@ -105,10 +133,16 @@ std::optional<SyntaxNode> Parser::ParseSymbol(std::span<Token> tokens,
     // Now our job is to match `tokens` to `rhs` and construct a production rule
     // with the results. We try each variant in the order specified.
 
+    int variantCount = 0;
+
     const auto &rule = maybeRule.value();
     for (const auto &ruleVariant : rule.rhs)
     {
-        auto subsOpt = ParseVariant(tokens, ruleVariant, grammar, logger);
+        variantCount++;
+
+        logger.Log(std::format("[ParseSymbol] Variant #{}", variantCount));
+
+        auto subsOpt = ParseVariant(tokens, pos, ruleVariant, grammar, logger);
         if (!subsOpt.has_value())
         {
             continue;
@@ -123,7 +157,7 @@ std::optional<SyntaxNode> Parser::ParseSymbol(std::span<Token> tokens,
             subs.begin(), subs.end(), 0,
             [](size_t sum, const auto &sub) { return sum + sub.size(); });
 
-        auto tokensConsumed = tokens.subspan(0, numTokensConsumed);
+        auto tokensConsumed = tokens.subspan(pos, numTokensConsumed);
 
         logger.LogExit("[ParseSymbol] Constructed (nonterminal)");
 
@@ -135,22 +169,22 @@ std::optional<SyntaxNode> Parser::ParseSymbol(std::span<Token> tokens,
     return std::nullopt;
 }
 
+/// NOTE: All advancement of `pos` happens here
 std::optional<std::vector<SyntaxNode>>
-Parser::ParseVariant(std::span<Token> tokens,
+Parser::ParseVariant(std::span<Token> tokens, size_t pos,
                      const std::vector<std::string> &ruleVariant,
                      const Grammar &grammar, Logger &logger)
 {
-    logger.LogEntry("[TryParseVariant] Enter");
+    logger.LogEntry(std::format("[TryParseVariant] Enter - Pos: {}", pos));
 
     std::vector<SyntaxNode> subs;
     subs.reserve(ruleVariant.size());
 
-    size_t pos = 0;
-    for (const auto &cat : ruleVariant)
+    for (const auto &symbol : ruleVariant)
     {
         // logger.Log(std::format("(TryParseVariant) Trying category {}", cat));
 
-        auto subOpt = ParseSymbol(tokens.subspan(pos), cat, grammar, logger);
+        auto subOpt = ParseSymbol(tokens, pos, symbol, grammar, logger);
         if (!subOpt.has_value())
         {
             logger.LogExit("[TryParseVariant] failed");
@@ -167,6 +201,11 @@ Parser::ParseVariant(std::span<Token> tokens,
         }
 
         pos += sub.size();
+        if (pos >= tokens.size())
+        {
+            throw std::runtime_error("Position out of bounds");
+        }
+
         subs.push_back(std::move(sub));
     }
 

@@ -6,4 +6,5 @@ namespace Grammars
 {
 GrammarSpecBNF UTLCGrammarSpec();
 GrammarSpecBNF STLCGrammarSpec();
+GrammarSpecBNF LambdaWeakOmegaSpec();
 } // namespace Grammars

@@ -259,5 +259,15 @@ int parseCommandLine(ProgramState &programState, int argc, char **argv)
         return 1;
     }
 
+    // FIXME:
+    if (programState.commandLineArgs.strict != 0)
+    {
+        // TODO: Does it make more sense to print this when this flag _isn't_
+        // set?
+        printLine("(Warning) Option '--strict' is currently always applied. "
+                  "Non-strict "
+                  "(prefix-parsing) is still under development.");
+    }
+
     return 0;
 }

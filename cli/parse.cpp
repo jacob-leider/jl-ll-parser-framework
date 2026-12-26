@@ -1,9 +1,8 @@
 #include "parse.h"
 #include "../src/parse/Parser.h"
 #include "ProgramState.h"
-#include <algorithm>
+
 #include <span>
-#include <utility>
 
 // TODO: Move more strings to help.h
 
@@ -30,7 +29,11 @@ int doParsing(ProgramState &programState)
     }
     */
 
-    Parser parser(programState.grammarSpec);
+    programState.grammarSpec.Validate();
+
+    Grammar grammar(programState.grammarSpec);
+
+    Parser parser(Grammar(programState.grammarSpec));
     Logger logger(Logger::Loud);
     programState.parsedTerm = parser.ParseTokenSequence(tokens, logger);
     bool parserPassed = programState.parsedTerm.has_value();

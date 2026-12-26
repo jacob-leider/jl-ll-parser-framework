@@ -51,3 +51,6 @@ struct ProductionRule
 /// Helper for IndexProductionRules
 std::unordered_map<std::string, std::vector<std::vector<std::string>>>
 BuildRuleMap(const std::vector<ProductionRule> &rules);
+
+void ValidateProductionRule(const std::string &lhs,
+                            const std::vector<std::string> &rhs);
