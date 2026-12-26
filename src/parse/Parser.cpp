@@ -1,14 +1,11 @@
 #include "Parser.h"
-#include "SyntaxNode.h"
+#include "../grammar/Grammar.h"
+#include "../grammar/GrammarSpec.h"
+#include "../grammar/ProductionRuleBNF.h"
 
-#include <cstddef>
-#include <format>
-#include <getopt.h>
 #include <numeric>
 #include <optional>
-#include <stdexcept>
-#include <string>
-#include <utility>
+#include <vector>
 
 Parser::Parser(Grammar grammar) : _grammar(std::move(grammar)) {};
 

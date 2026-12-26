@@ -1,13 +1,13 @@
 #pragma once
 
-#include <memory>
+#include <optional>
 #include <span>
 #include <string>
-#include <unordered_map>
-#include <utility>
 #include <vector>
 
 #include "../grammar/Grammar.h"
+#include "../grammar/GrammarSpec.h"
+#include "../helpers/Logger.h"
 #include "SyntaxNode.h"
 
 /// Parser class

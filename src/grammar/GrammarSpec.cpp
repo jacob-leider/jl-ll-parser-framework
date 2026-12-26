@@ -1,13 +1,12 @@
 #include "GrammarSpec.h"
-#include <cstddef>
+#include "ProductionRule.h"
+#include "ProductionRuleBNF.h"
+
 #include <deque>
 #include <string>
-#include <unordered_map>
 #include <unordered_set>
-#include <utility>
 #include <vector>
 
-/// Helper for GetStartSymbols (1)
 std::vector<std::string>
 GetStartSymbols(const std::vector<std::string> &startSymbols,
                 const std::vector<ProductionRuleBNF> &rules)

@@ -1,8 +1,12 @@
 #include "parse.h"
+#include "../src/grammar/Grammar.h"
+#include "../src/grammar/GrammarSpec.h"
 #include "../src/parse/Parser.h"
 #include "ProgramState.h"
+#include "format.h"
 
 #include <span>
+#include <string>
 
 // TODO: Move more strings to help.h
 
