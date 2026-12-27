@@ -1,0 +1,6 @@
+term ::= abs
+term ::= app
+term ::= var
+abs ::= lambda var dot term
+app ::= lparen term term rparen
+var ::= name

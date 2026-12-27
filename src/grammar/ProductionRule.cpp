@@ -1,4 +1,6 @@
 #include "ProductionRule.h"
+#include <format>
+#include <string>
 #include <vector>
 
 ProductionRuleIR::ProductionRuleIR(std::string symbolName,
@@ -38,4 +40,40 @@ void ValidateProductionRule(const std::string &lhs,
             "encounters this, it will loop indefinitely.");
     }
 }
+
 void ProductionRule::Validate() const { ValidateProductionRule(lhs, rhs); }
+
+/// Helper for `ProductionRule::operator std::string()`
+/// TODO: Create a single header for all of this string manipulation crap.
+static std::string join(const std::vector<std::string> &vec,
+                        std::string_view delim)
+{
+    if (vec.empty())
+    {
+        return "";
+    }
+
+    // Calculate total size to avoid multiple reallocations
+    size_t total_size = delim.size() * (vec.size() - 1);
+    for (const auto &elem : vec)
+    {
+        total_size += elem.size();
+    }
+
+    std::string result;
+    result.reserve(total_size);
+
+    result += vec[0];
+    for (size_t i = 1; i < vec.size(); ++i)
+    {
+        result += delim;
+        result += vec[i];
+    }
+
+    return result;
+}
+
+ProductionRule::operator std::string() const
+{
+    return std::format("{} ::= {}", lhs, join(rhs, " "));
+}
