@@ -1,5 +1,5 @@
 #include "args.h"
-#include "../grammars/grammars.h"
+#include "../src/grammar/notations/txt.h"
 #include "ProgramState.h"
 #include "format.h"
 #include "help.h"
@@ -8,7 +8,9 @@
 #include <fstream>
 #include <getopt.h>
 #include <iostream>
+#include <stdexcept>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 enum OptVals : short
@@ -196,22 +198,72 @@ int parseShowTraceArgString(ProgramState &programState, const std::string &arg)
     return 0;
 }
 
+// TODO: This should live in a non-code config file
+std::unordered_map<std::string, std::unordered_set<std::string>>
+grammarNameSynonyms()
+{
+    return {
+        {
+            "utlc",
+            {
+                "untyped-lambda-calculus",
+            },
+        },
+        {
+            "stlc",
+            {
+                "simply-typed-lambda-calculus",
+            },
+        },
+    };
+}
+
+std::unordered_map<std::string, std::string> grammarTxtPaths()
+{
+    return {
+        {"utlc", "grammars/txt/utlc"},
+        {"stlc", "grammars/txt/stlc"},
+    };
+}
+
 int parseGrammarSelection(ProgramState &programState,
                           const std::string &grammarName)
 {
-    if (grammarName == "untyped-lambda-calculus" || grammarName == "utlc")
+    std::string selected;
+    for (const auto &[name, synonyms] : grammarNameSynonyms())
     {
-        programState.grammarSpec = Grammars::UTLCGrammarSpec();
-        return 0;
+        if (name == grammarName || synonyms.contains(name))
+        {
+            selected = name;
+            break;
+        }
     }
 
-    if (grammarName == "simply-typed-lambda-calculus" || grammarName == "stlc")
+    if (!grammarTxtPaths().contains(selected))
     {
-        programState.grammarSpec = Grammars::STLCGrammarSpec();
-        return 0;
+        throw std::runtime_error(
+            "Internal: entry in grammar names has no txt path");
     }
 
-    return 1;
+    auto path = grammarTxtPaths()[selected];
+
+    std::cout << "Selected grammar: " << selected << '\n';
+    std::cout << "path: " << path << '\n';
+
+    auto maybeSpec = DeserializeGrammarSpec(path);
+
+    if (!maybeSpec.has_value())
+    {
+        // throw std::runtime_error(std::format("Internal: Grammar definition at
+        // \"{}\" is invalid", path));
+        return 1;
+    }
+
+    const auto &spec = maybeSpec.value();
+
+    programState.grammarSpec = spec;
+
+    return 0;
 }
 
 int parseCommandLine(ProgramState &programState, int argc, char **argv)

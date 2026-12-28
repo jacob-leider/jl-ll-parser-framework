@@ -1,0 +1,6 @@
+name ::= [a-z,A-Z]+
+lambda ::= λ
+dot ::= \.
+lparen ::= \(
+rparen ::= \)
+colon ::= :

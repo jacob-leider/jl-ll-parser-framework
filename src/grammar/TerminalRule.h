@@ -2,6 +2,7 @@
 
 /// Helper for IndexTerminalRules (2)
 #include <format>
+#include <string>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -13,12 +14,15 @@ struct TerminalRule
 {
     std::string symbol;
     std::string pattern;
+
+    operator std::string() const;
 };
 
 struct IndexedTerminalRuleSet
 {
     std::unordered_map<std::string, size_t> symbolRuleIndex; // TODO: Rename
     std::vector<TerminalRule> rules;
+
     [[nodiscard]] std::optional<TerminalRule>
     Get(const std::string &symbolName) const;
 };

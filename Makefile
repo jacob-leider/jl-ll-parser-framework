@@ -9,6 +9,9 @@
 
 CXX = clang++
 CXXFLAGS = -glldb -O0 --std=c++20 -I/opt/homebrew/include
+# -MMD generates .d files (ignoring system headers)
+# -MP adds phony targets for headers so Make doesn't error if a header is deleted
+DEPFLAGS := -MMD -MP
 
 BUILD_DIR = build
 
@@ -28,32 +31,32 @@ SRCS = src/parse/SyntaxNode.cpp \
 			 src/grammar/ProductionRule.cpp \
 			 src/grammar/ProductionRuleBNF.cpp \
 			 src/grammar/TerminalRule.cpp \
+			 src/grammar/notations/txt.cpp \
 			 src/lex/Lexer.cpp \
 			 src/lex/Token.cpp \
 			 src/helpers/Flags.cpp \
 			 src/helpers/Logger.cpp
 
 
-GRAMMAR_SRCS = grammars/utlc.cpp \
-							 grammars/stlc.cpp
-
 TEST_OBJS = $(patsubst %.cpp,$(BUILD_DIR)/%.o,$(TEST_SRCS))
 CLI_OBJS = $(patsubst %.cpp,$(BUILD_DIR)/%.o,$(CLI_SRCS))
-GRAMMAR_OBJS = $(patsubst %.cpp,$(BUILD_DIR)/%.o,$(GRAMMAR_SRCS))
 
 OBJS = $(patsubst %.cpp,$(BUILD_DIR)/%.o,$(SRCS))
 
 all: main test
 
-main: $(GRAMMAR_OBJS) $(OBJS) $(CLI_OBJS)
+main: $(OBJS) $(CLI_OBJS)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 
-test: $(GRAMMAR_OBJS) $(OBJS) $(TEST_OBJS)
+test: $(OBJS) $(TEST_OBJS)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 
 build/%.o: %.cpp
 	@mkdir -p $$(dirname $@); # Since we may end up nesting directories in `build`
-	$(CXX) $(CXXFLAGS) -c $< -o $@
+	$(CXX) $(CXXFLAGS) $(DEPFLAGS) -c $< -o $@
+
+# Include all generated dependency files (the '-' ignores errors on first build)
+-include $(DEPS)
 
 clean:
 	# -f suppresses output when the files/directories don't exist

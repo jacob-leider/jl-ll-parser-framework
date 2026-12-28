@@ -82,3 +82,38 @@ IndexedTerminalRuleSet::Get(const std::string &symbol) const
 {
     return GetRuleFromIndex(symbol, symbolRuleIndex, rules);
 }
+
+// Temporary :/
+static std::string join(const std::vector<std::string> &vec,
+                        std::string_view delim)
+{
+    if (vec.empty())
+    {
+        return "";
+    }
+
+    // Calculate total size to avoid multiple reallocations
+    size_t total_size = delim.size() * (vec.size() - 1);
+    for (const auto &elem : vec)
+    {
+        total_size += elem.size();
+    }
+
+    std::string result;
+    result.reserve(total_size);
+
+    result += vec[0];
+    for (size_t i = 1; i < vec.size(); ++i)
+    {
+        result += delim;
+        result += vec[i];
+    }
+
+    return result;
+}
+
+TerminalRule::operator std::string() const
+{
+    //
+    return std::format("{} ::= {}", symbol, pattern);
+}
