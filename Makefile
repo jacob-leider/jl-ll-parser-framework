@@ -38,21 +38,17 @@ SRCS = src/parse/SyntaxNode.cpp \
 			 src/helpers/Logger.cpp
 
 
-GRAMMAR_SRCS = grammars/utlc.cpp \
-							 grammars/stlc.cpp
-
 TEST_OBJS = $(patsubst %.cpp,$(BUILD_DIR)/%.o,$(TEST_SRCS))
 CLI_OBJS = $(patsubst %.cpp,$(BUILD_DIR)/%.o,$(CLI_SRCS))
-GRAMMAR_OBJS = $(patsubst %.cpp,$(BUILD_DIR)/%.o,$(GRAMMAR_SRCS))
 
 OBJS = $(patsubst %.cpp,$(BUILD_DIR)/%.o,$(SRCS))
 
 all: main test
 
-main: $(GRAMMAR_OBJS) $(OBJS) $(CLI_OBJS)
+main: $(OBJS) $(CLI_OBJS)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 
-test: $(GRAMMAR_OBJS) $(OBJS) $(TEST_OBJS)
+test: $(OBJS) $(TEST_OBJS)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 
 build/%.o: %.cpp
