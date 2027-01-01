@@ -1,5 +1,7 @@
 # JL LL Parser Framework
 
+Note: This is very much still under initial development. Do not use it for anything important.
+
 <!--toc:start-->
 - [JL LL Parser Framework](#jl-ll-parser-framework)
   - [Consuming](#consuming)
