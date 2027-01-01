@@ -89,7 +89,7 @@ regular expression grammar.
 Rule 0: NO AI-WRITTEN CODE; ABSOLUTELY ZERO AI-WRITTEN TEXT. Managing AI written
 code is my actual job, and this project is a recreational endeavor. If you don't
 find any joy in hand-crafting c++ bugs, go away. Read-only use-cases for AI are
-fine. You can have an agent review your changes. But that is my limit for
+fine. You can have an agent review your changes, but that is my limit for
 automated involvement.
 
 ### Project Layout

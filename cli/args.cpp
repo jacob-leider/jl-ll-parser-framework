@@ -1,5 +1,5 @@
 #include "args.h"
-#include "../src/grammar/notations/txt.h"
+#include "../src/grammar/notations/txt/txt.h"
 #include "ProgramState.h"
 #include "format.h"
 #include "help.h"
@@ -250,12 +250,15 @@ int parseGrammarSelection(ProgramState &programState,
     std::cout << "Selected grammar: " << selected << '\n';
     std::cout << "path: " << path << '\n';
 
-    auto maybeSpec = DeserializeGrammarSpec(path);
+    Logger deserializationLogger(Logger::Loud);
+
+    auto maybeSpec = Txt::DeserializeGrammarSpec(path, deserializationLogger);
 
     if (!maybeSpec.has_value())
     {
         // throw std::runtime_error(std::format("Internal: Grammar definition at
         // \"{}\" is invalid", path));
+        printTrace(deserializationLogger.PrettyPrintLogs());
         return 1;
     }
 

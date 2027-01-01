@@ -1,16 +1,20 @@
-#include "../src/grammar/notations/txt.h"
+#include "../cli/format.h"
+#include "../src/grammar/notations/txt/txt.h"
 #include <format>
 #include <iostream>
 #include <string>
 
 int main()
 {
+    Logger deserializationLogger(Logger::Loud);
 
-    auto maybeSpec = DeserializeGrammarSpec("grammars/txt/utlc");
+    auto maybeSpec =
+        Txt::DeserializeGrammarSpec("grammars/txt/utlc", deserializationLogger);
 
     if (!maybeSpec.has_value())
     {
-        std::cout << "Brother...\n";
+        printTrace(deserializationLogger.PrettyPrintLogs());
+
         return 1;
     }
 
@@ -32,6 +36,17 @@ int main()
     for (const auto &rule : spec.terminalRules)
     {
         std::cout << std::format("- {}\n", std::string(rule));
+    }
+
+    Logger serializationLogger(Logger::Loud);
+    auto res =
+        Txt::SerializeGrammarSpec(spec, "examples/utlc/", serializationLogger);
+
+    if (res != 0)
+    {
+        printTrace(serializationLogger.PrettyPrintLogs());
+
+        return 1;
     }
 
     // The file closes automatically when

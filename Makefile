@@ -15,7 +15,7 @@ DEPFLAGS := -MMD -MP
 
 BUILD_DIR = build
 
-TEST_SRCS = tests/main.cpp
+TEST_SRCS = tests/main.cpp cli/format.cpp
 
 CLI_SRCS = cli/format.cpp \
 					 cli/args.cpp \
@@ -31,7 +31,9 @@ SRCS = src/parse/SyntaxNode.cpp \
 			 src/grammar/ProductionRule.cpp \
 			 src/grammar/ProductionRuleBNF.cpp \
 			 src/grammar/TerminalRule.cpp \
-			 src/grammar/notations/txt.cpp \
+			 src/grammar/notations/txt/io.cpp \
+			 src/grammar/notations/txt/serialize.cpp \
+			 src/grammar/notations/txt/deserialize.cpp \
 			 src/lex/Lexer.cpp \
 			 src/lex/Token.cpp \
 			 src/helpers/Flags.cpp \
